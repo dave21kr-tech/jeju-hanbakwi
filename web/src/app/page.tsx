@@ -1,22 +1,80 @@
-// 첫 화면: 인사 + 한 줄 소개 + 검색바 → 테마 칩
+// 홈 (aniilog 첫 화면 구성): 왼쪽 소개·검색·바로가기 칩·버튼 | 오른쪽 분류 원
+// → 최근 수정된 문서 카드 → 둘러보기 안내 카드
+import Link from "next/link";
+import { BookOpen, ListTree, MapPin } from "lucide-react";
 import { SearchBar } from "@/components/SearchBar";
-import { ThemeChips } from "@/components/ThemeChips";
+import { CategoryCircle } from "@/components/CategoryCircle";
+import { DocCard } from "@/components/DocCard";
+import { chip } from "@/components/ui";
 import { BRAND } from "@/lib/brand";
+import { AREAS, CATEGORIES, DOCS, recentDocs, wikiQuery } from "@/lib/wiki";
 
-const THEMES = ["바다", "오름", "숲", "폭포", "카페", "드라이브"];
+const QUICK = ["해돋이", "비오는날", "아이와", "억새"]; // 자주 찾는 태그 (검색어로 넘김)
+
+const GUIDES = [
+  { href: "/wiki", Icon: BookOpen, title: "문서 전체", text: `제주 관광지 문서 ${DOCS.length}편을 번호 순서로 봐요.` },
+  { href: `/wiki${wikiQuery({ category: CATEGORIES[0] })}`, Icon: ListTree, title: "분류별", text: CATEGORIES.join(" · ") },
+  { href: `/wiki${wikiQuery({ area: AREAS[0] })}`, Icon: MapPin, title: "지역별", text: AREAS.join(" · ") },
+];
 
 export default function HomePage() {
   return (
-    <div className="space-y-8">
-      <section className="space-y-4 pt-2">
-        <h1 className="text-3xl font-extrabold md:text-4xl">{BRAND.greeting}</h1>
-        <p className="text-muted">{BRAND.description}</p>
-        <SearchBar />
+    <div className="space-y-14">
+      <section className="grid items-center gap-10 md:grid-cols-2">
+        <div className="space-y-5">
+          <p className="text-sm font-bold text-primary">{BRAND.name}</p>
+          <h1 className="text-4xl font-extrabold md:text-5xl">{BRAND.greeting}</h1>
+          <p className="text-muted">{BRAND.description}</p>
+          <SearchBar />
+          <div className="flex flex-wrap gap-2" aria-label="자주 찾는 태그">
+            {QUICK.map((tag) => (
+              <Link key={tag} href={`/wiki${wikiQuery({ q: tag })}`} className={chip(false)}>
+                #{tag}
+              </Link>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/wiki" className="rounded-pill bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-primary">
+              문서 {DOCS.length}편 모두 보기
+            </Link>
+            <Link
+              href={`/wiki/${recentDocs(DOCS, 1)[0].slug}`}
+              className="rounded-pill border border-ink px-5 py-3 text-sm font-semibold hover:border-primary hover:text-primary"
+            >
+              방금 고친 문서
+            </Link>
+          </div>
+        </div>
+        <CategoryCircle />
       </section>
 
-      <section aria-label="테마" className="space-y-3">
-        <h2 className="text-lg font-bold">테마로 찾기</h2>
-        <ThemeChips themes={THEMES} />
+      <section aria-labelledby="recent" className="space-y-4">
+        <div className="flex items-end justify-between">
+          <h2 id="recent" className="text-2xl font-extrabold">최근 수정된 문서</h2>
+          <Link href="/wiki" className="text-sm text-secondary hover:underline">전체 보기</Link>
+        </div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {recentDocs(DOCS, 4).map((doc) => (
+            <DocCard key={doc.slug} doc={doc} />
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="guides" className="space-y-4">
+        <h2 id="guides" className="text-2xl font-extrabold">둘러보기</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {GUIDES.map(({ href, Icon, title, text }) => (
+            <Link key={title} href={href} className="flex gap-4 rounded-card border border-line bg-surface p-5 hover:border-primary">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sand text-primary">
+                <Icon size={22} aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block font-bold">{title}</span>
+                <span className="text-sm text-muted">{text}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );
