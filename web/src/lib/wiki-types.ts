@@ -14,6 +14,17 @@ export type InfoRow = {
   value: string;
 };
 
+/** 주제 문서 (음식 · 교통 · 역사): 관광지 하나가 아니라 제주 전체에 걸친 이야기 */
+export type Topic = {
+  slug: string; // food · transport · history
+  title: string;
+  one_liner: string;
+  sections: WikiSection[];
+  sources: string[];
+  related: string[]; // 함께 보면 좋은 관광지 문서의 slug
+  updated_at: string;
+};
+
 export type WikiDoc = {
   slug: string; // 주소에 쓰는 영문 이름 (/wiki/seongsan-ilchulbong)
   no: number; // 문서 번호. 목록에서 크게 보이는 001, 002 …

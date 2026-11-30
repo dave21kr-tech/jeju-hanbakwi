@@ -1,10 +1,11 @@
 // 아래 바닥글: 링크를 묶음(둘러보기 · 분류 · 지역)으로 나눠 보여 줍니다. (aniilog 바닥글 구성)
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { NAV } from "@/lib/topics";
 import { AREAS, CATEGORIES, wikiQuery } from "@/lib/wiki";
 
 const GROUPS = [
-  { title: "둘러보기", links: [{ label: "홈", href: "/" }, { label: "문서 목록", href: "/wiki" }] },
+  { title: "둘러보기", links: [{ label: "홈", href: "/" }, ...NAV] },
   { title: "분류", links: CATEGORIES.map((c) => ({ label: c, href: `/wiki${wikiQuery({ category: c })}` })) },
   { title: "지역", links: AREAS.map((a) => ({ label: a, href: `/wiki${wikiQuery({ area: a })}` })) },
 ];

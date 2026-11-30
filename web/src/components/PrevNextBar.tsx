@@ -1,7 +1,6 @@
-// 문서 위쪽의 앞·뒤 문서 이동 띠 (aniilog 도감 상세 구성): ‹ #001 이전 | 문서 002 | 다음 #003 ›
+// 문서 위쪽의 앞·뒤 문서 이동 띠 (aniilog 도감 상세 구성): ‹ 이전 문서 | 지금 문서 | 다음 문서 ›
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { docNumber } from "@/lib/wiki";
 import type { WikiDoc } from "@/lib/wiki-types";
 
 type Props = { current: WikiDoc; prev: WikiDoc | null; next: WikiDoc | null };
@@ -13,21 +12,17 @@ export function PrevNextBar({ current, prev, next }: Props) {
         {prev && (
           <Link href={`/wiki/${prev.slug}`} className="inline-flex items-center gap-1 hover:text-primary">
             <ChevronLeft size={16} aria-hidden="true" />
-            <span className="text-white/60">#{docNumber(prev.no)}</span>
-            <span className="hidden font-semibold sm:inline">{prev.title}</span>
-            <span className="sr-only">이전 문서</span>
+            <span className="sr-only">이전 문서 </span>
+            <span className="truncate font-semibold">{prev.title}</span>
           </Link>
         )}
       </div>
-      <p className="text-center text-white/70">
-        문서 <strong className="text-white">{docNumber(current.no)}</strong>
-      </p>
+      <p className="truncate text-center font-bold">{current.title}</p>
       <div className="text-right">
         {next && (
           <Link href={`/wiki/${next.slug}`} className="inline-flex items-center gap-1 hover:text-primary">
-            <span className="sr-only">다음 문서</span>
-            <span className="hidden font-semibold sm:inline">{next.title}</span>
-            <span className="text-white/60">#{docNumber(next.no)}</span>
+            <span className="sr-only">다음 문서 </span>
+            <span className="truncate font-semibold">{next.title}</span>
             <ChevronRight size={16} aria-hidden="true" />
           </Link>
         )}

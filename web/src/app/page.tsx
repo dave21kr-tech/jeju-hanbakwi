@@ -12,7 +12,7 @@ import { AREAS, CATEGORIES, DOCS, recentDocs, wikiQuery } from "@/lib/wiki";
 const QUICK = ["해돋이", "비오는날", "아이와", "억새"]; // 자주 찾는 태그 (검색어로 넘김)
 
 const GUIDES = [
-  { href: "/wiki", Icon: BookOpen, title: "문서 전체", text: `제주 관광지 문서 ${DOCS.length}편을 번호 순서로 봐요.` },
+  { href: "/wiki", Icon: BookOpen, title: "명소 전체", text: `제주 명소 문서 ${DOCS.length}편을 한 번에 봐요.` },
   { href: `/wiki${wikiQuery({ category: CATEGORIES[0] })}`, Icon: ListTree, title: "분류별", text: CATEGORIES.join(" · ") },
   { href: `/wiki${wikiQuery({ area: AREAS[0] })}`, Icon: MapPin, title: "지역별", text: AREAS.join(" · ") },
 ];
@@ -22,8 +22,8 @@ export default function HomePage() {
     <div className="space-y-14">
       <section className="grid items-center gap-10 md:grid-cols-2">
         <div className="space-y-5">
-          <p className="text-sm font-bold text-primary">{BRAND.name}</p>
-          <h1 className="text-4xl font-extrabold md:text-5xl">{BRAND.greeting}</h1>
+          <p className="text-sm font-bold text-primary">{BRAND.name} · 제주에 꼭 가야 하는 이유</p>
+          <h1 className="text-3xl font-extrabold leading-tight md:text-4xl">{BRAND.pitch}</h1>
           <p className="text-muted">{BRAND.description}</p>
           <SearchBar />
           <div className="flex flex-wrap gap-2" aria-label="자주 찾는 태그">
@@ -35,7 +35,7 @@ export default function HomePage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/wiki" className="rounded-pill bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-primary">
-              문서 {DOCS.length}편 모두 보기
+              명소 {DOCS.length}곳 모두 보기
             </Link>
             <Link
               href={`/wiki/${recentDocs(DOCS, 1)[0].slug}`}

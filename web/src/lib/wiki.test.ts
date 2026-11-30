@@ -6,7 +6,6 @@ import {
   circlePositions,
   countBy,
   distanceKm,
-  docNumber,
   findDocs,
   getDoc,
   getNeighbors,
@@ -91,10 +90,6 @@ describe("거리·근처 문서", () => {
 });
 
 describe("작은 도우미", () => {
-  it("docNumber 는 세 자리", () => {
-    expect(docNumber(7)).toBe("007");
-    expect(docNumber(123)).toBe("123");
-  });
   it("circlePositions: 첫 점은 12시, 4개면 3시·6시·9시", () => {
     expect(circlePositions(4, 40)).toEqual([
       { left: 50, top: 10 },

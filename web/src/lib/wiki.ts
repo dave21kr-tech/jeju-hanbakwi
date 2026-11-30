@@ -67,11 +67,6 @@ export function nearbyDocs(docs: WikiDoc[], doc: WikiDoc, n: number): WikiDoc[] 
     .map(({ other }) => other);
 }
 
-/** 문서 번호를 세 자리로: 7 → "007" */
-export function docNumber(no: number): string {
-  return String(no).padStart(3, "0");
-}
-
 /**
  * 원 둘레에 n개를 같은 간격으로 놓을 위치(%)를 돌려줍니다. 첫 번째는 맨 위(12시)입니다.
  * 홈의 분류 아이콘 원에 씁니다. radius 는 상자 크기 대비 % (50 이면 상자 테두리).

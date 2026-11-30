@@ -7,6 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { CategoryBadge } from "@/components/CategoryBadge";
+import { DocBody } from "@/components/DocBody";
 import { DocCard } from "@/components/DocCard";
 import { DocImage } from "@/components/DocImage";
 import { Infobox } from "@/components/Infobox";
@@ -44,7 +45,7 @@ export default async function WikiDocPage({ params }: PageProps<"/wiki/[slug]">)
 
       {/* 첫 덩어리: 큰 그림 | 이름 · 배지 · 한 줄 소개 · 인포박스 */}
       <section className="grid gap-6 md:grid-cols-2">
-        <DocImage imageUrl={doc.image_url} title={doc.title} category={doc.category} no={doc.no} iconSize={72} className="aspect-4/3 w-full rounded-card md:aspect-square" />
+        <DocImage imageUrl={doc.image_url} title={doc.title} category={doc.category} iconSize={72} className="aspect-4/3 w-full rounded-card md:aspect-square" />
         <div className="space-y-4">
           <p className="text-sm font-semibold text-secondary">● {doc.area} · {doc.indoor ? "실내" : "실외"}</p>
           <h1 className="text-4xl font-extrabold">{doc.title}</h1>
@@ -61,71 +62,16 @@ export default async function WikiDocPage({ params }: PageProps<"/wiki/[slug]">)
         </div>
       </section>
 
-      {/* 둘째 덩어리: 왼쪽 고정 목차 | 오른쪽 탭 띠 + 단락 카드 */}
-      <div className="grid gap-6 md:grid-cols-[220px_1fr]">
-        <aside className="space-y-4 md:sticky md:top-20 md:self-start">
-          <nav aria-label="목차" className="rounded-card border border-line bg-surface p-4">
-            <h2 className="mb-2 text-xs font-bold text-muted">목차</h2>
-            <ol className="space-y-1.5 text-sm">
-              {doc.sections.map((section, i) => (
-                <li key={section.id}>
-                  <a href={`#${section.id}`} className="hover:text-primary">
-                    <span className="text-secondary">{i + 1}.</span> {section.heading}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <a href="#sources" className="hover:text-primary">
-                  <span className="text-secondary">{doc.sections.length + 1}.</span> 각주
-                </a>
-              </li>
-            </ol>
-          </nav>
-          <p className="px-1 text-xs text-muted">마지막 수정 {doc.updated_at}</p>
-        </aside>
-
-        <div className="min-w-0 space-y-4">
-          <nav aria-label="단락 바로가기" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line">
-            {doc.sections.map((section) => (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className="shrink-0 border-b-2 border-transparent px-3 py-2 text-sm font-semibold text-muted hover:border-primary hover:text-ink"
-              >
-                {section.heading}
-              </a>
-            ))}
-          </nav>
-
-          {doc.sections.map((section, i) => (
-            <section key={section.id} id={section.id} className="scroll-mt-20 rounded-card border border-line bg-surface p-5">
-              <h2 className="mb-2 text-xl font-bold">
-                <span className="text-secondary">{i + 1}.</span> {section.heading}
-              </h2>
-              <p className="leading-relaxed">{section.body}</p>
-            </section>
-          ))}
-
-          <section id="sources" className="scroll-mt-20 rounded-card border border-line bg-surface p-5">
-            <h2 className="mb-2 text-xl font-bold">
-              <span className="text-secondary">{doc.sections.length + 1}.</span> 각주
-            </h2>
-            <ol className="list-decimal space-y-1 pl-5 text-sm text-muted">
-              {doc.sources.map((source) => (
-                <li key={source}>{source}</li>
-              ))}
-            </ol>
-          </section>
-
-          {/* 나무위키 맨 아래의 분류 상자 */}
-          <p className="rounded-card border border-line bg-sand px-4 py-3 text-sm">
-            <span className="font-semibold">분류: </span>
-            <Link href={`/wiki${wikiQuery({ category: doc.category })}`} className="text-secondary hover:underline">{doc.category}</Link>
-            <span className="text-muted"> | </span>
-            <Link href={`/wiki${wikiQuery({ area: doc.area })}`} className="text-secondary hover:underline">{doc.area}</Link>
-          </p>
-        </div>
-      </div>
+      {/* 둘째 덩어리: 왼쪽 고정 목차 | 오른쪽 탭 띠 + 단락 카드 + 각주 */}
+      <DocBody sections={doc.sections} sources={doc.sources} updatedAt={doc.updated_at}>
+        {/* 나무위키 맨 아래의 분류 상자 */}
+        <p className="rounded-card border border-line bg-sand px-4 py-3 text-sm">
+          <span className="font-semibold">분류: </span>
+          <Link href={`/wiki${wikiQuery({ category: doc.category })}`} className="text-secondary hover:underline">{doc.category}</Link>
+          <span className="text-muted"> | </span>
+          <Link href={`/wiki${wikiQuery({ area: doc.area })}`} className="text-secondary hover:underline">{doc.area}</Link>
+        </p>
+      </DocBody>
 
       <section aria-labelledby="nearby" className="space-y-4">
         <h2 id="nearby" className="text-2xl font-extrabold">근처 관광지</h2>
