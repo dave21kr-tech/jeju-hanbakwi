@@ -154,6 +154,14 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 - 모든 화면을 요청 때마다 그리게(`force-dynamic`) 해서 빌드에 서버가 필요 없습니다.
 - 서버 배포용 `api/vercel.json` 에 테스트·도구 폴더를 배포 묶음에서 빼는 설정을 더했습니다.
 
+### Supabase · Vercel 에 올리기 — `my-jeju` 미리보기 (2026-12-01)
+
+| 항목 | 결과 |
+|---|---|
+| Supabase 프로젝트(싱가포르)에 SQL 001 → 002 → 003 · seed_step2 · seed_wiki 실행 | ✅ spots 12 · wiki_docs 20 · wiki_topics 3, 다섯 표 모두 RLS 켜짐 · 정책 0 (서버만 비밀 키로 읽음) |
+| Vercel 서버 프로젝트 `jeju-wiki-api` (루트 `api`) | ✅ 환경변수 `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY`(Secret) — 값은 대시보드에만 있음 |
+| Vercel 웹 프로젝트 `jeju-hanbakwi` | ✅ `NEXT_PUBLIC_API_URL` = 서버의 `my-jeju` 미리보기 주소 (Preview 에만, main 운영 배포는 그대로) |
+
 ## 앱 화면 (Flutter)
 
 검사: analyze 문제 0건 · 테스트 64건 통과 · 디버그 APK 빌드 성공
