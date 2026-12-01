@@ -1,9 +1,9 @@
 // 문서 위쪽의 앞·뒤 문서 이동 띠 (aniilog 도감 상세 구성): ‹ 이전 문서 | 지금 문서 | 다음 문서 ›
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { WikiDoc } from "@/lib/wiki-types";
+import type { WikiDocSummary } from "@/lib/wiki-types";
 
-type Props = { current: WikiDoc; prev: WikiDoc | null; next: WikiDoc | null };
+type Props = { current: WikiDocSummary; prev: WikiDocSummary | null; next: WikiDocSummary | null };
 
 export function PrevNextBar({ current, prev, next }: Props) {
   return (

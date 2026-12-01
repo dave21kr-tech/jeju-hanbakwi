@@ -3,9 +3,11 @@
 // 문서 목록의 필터 상태를 주소(?q=&category=&area=)에 둡니다.
 // 주소에 두면 새로고침·뒤로 가기·링크 공유를 해도 같은 결과가 나옵니다.
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { DOCS, findDocs, wikiQuery, type DocFilter } from "@/lib/wiki";
+import { findDocs, wikiQuery, type DocFilter } from "@/lib/wiki";
+import type { WikiDocSummary } from "@/lib/wiki-types";
 
-export function useDocFilter() {
+/** docs: 화면(app/wiki/page.tsx)이 서버에서 받아 넘겨 준 전체 문서 */
+export function useDocFilter(docs: WikiDocSummary[]) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -21,6 +23,6 @@ export function useDocFilter() {
     router.replace(`${pathname}${wikiQuery({ ...filter, ...change })}`, { scroll: false });
   }
 
-  // 임시 데이터에서 거릅니다. 서버가 생기면 여기서 lib/api.ts 를 부르고 로딩·오류 상태를 더합니다.
-  return { filter, update, docs: findDocs(DOCS, filter) };
+  // 20편 정도라 서버에 다시 묻지 않고 받은 문서에서 바로 거릅니다(입력할 때마다 기다리지 않게).
+  return { filter, update, docs: findDocs(docs, filter) };
 }

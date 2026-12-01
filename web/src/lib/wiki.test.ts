@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   AREAS,
   CATEGORIES,
-  DOCS,
   circlePositions,
   countBy,
   distanceKm,
@@ -15,6 +14,7 @@ import {
   recentDocs,
   wikiQuery,
 } from "./wiki";
+import { DOCS } from "./sample-data";
 
 describe("임시 데이터", () => {
   it("모든 문서의 분류·지역이 정해진 목록 안에 있고, slug·번호가 겹치지 않는다", () => {

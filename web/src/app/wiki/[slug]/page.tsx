@@ -13,25 +13,23 @@ import { DocImage } from "@/components/DocImage";
 import { Infobox } from "@/components/Infobox";
 import { PhotoCredit } from "@/components/PhotoCredit";
 import { PrevNextBar } from "@/components/PrevNextBar";
-import { DOCS, getDoc, getNeighbors, nearbyDocs, wikiQuery } from "@/lib/wiki";
-
-// 임시 데이터의 문서는 빌드할 때 미리 만들어 둡니다.
-export function generateStaticParams() {
-  return DOCS.map((doc) => ({ slug: doc.slug }));
-}
+import { fetchWikiDoc, fetchWikiDocs } from "@/lib/api";
+import { getNeighbors, nearbyDocs, wikiQuery } from "@/lib/wiki";
 
 export async function generateMetadata({ params }: PageProps<"/wiki/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const doc = getDoc(DOCS, slug);
-  return doc ? { title: doc.title, description: doc.one_liner } : { title: "없는 문서" };
+  // 제목을 못 받아도 본문 쪽에서 오류 화면을 보여 주므로 여기서는 조용히 넘어갑니다.
+  const doc = await fetchWikiDoc(slug).catch(() => null);
+  return doc ? { title: doc.title, description: doc.one_liner } : { title: "제주 명소" };
 }
 
 export default async function WikiDocPage({ params }: PageProps<"/wiki/[slug]">) {
   const { slug } = await params;
-  const doc = getDoc(DOCS, slug);
+  // 문서 한 편(본문)과 전체 목록(앞뒤 문서 · 근처 관광지 계산용)을 동시에 받습니다.
+  const [doc, docs] = await Promise.all([fetchWikiDoc(slug), fetchWikiDocs()]);
   if (!doc) notFound(); // → app/wiki/[slug]/not-found.tsx
 
-  const { prev, next } = getNeighbors(DOCS, doc.slug);
+  const { prev, next } = getNeighbors(docs, doc.slug);
 
   return (
     <article className="space-y-6">
@@ -80,7 +78,7 @@ export default async function WikiDocPage({ params }: PageProps<"/wiki/[slug]">)
       <section aria-labelledby="nearby" className="space-y-4">
         <h2 id="nearby" className="text-2xl font-extrabold">근처 관광지</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {nearbyDocs(DOCS, doc, 4).map((other) => (
+          {nearbyDocs(docs, doc, 4).map((other) => (
             <DocCard key={other.slug} doc={other} />
           ))}
         </div>

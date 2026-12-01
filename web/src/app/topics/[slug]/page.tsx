@@ -5,29 +5,25 @@ import { Bus, ScrollText, Utensils, type LucideIcon } from "lucide-react";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { DocBody } from "@/components/DocBody";
 import { DocCard } from "@/components/DocCard";
-import { TOPICS, getTopic, relatedDocs } from "@/lib/topics";
-import { DOCS } from "@/lib/wiki";
+import { fetchTopic, fetchWikiDocs } from "@/lib/api";
+import { relatedDocs } from "@/lib/topics";
 
 // 주제마다 머리 아이콘. 없는 주제는 두루마리 아이콘으로 대신합니다.
 const ICONS: Record<string, LucideIcon> = { food: Utensils, transport: Bus, history: ScrollText };
 
-export function generateStaticParams() {
-  return TOPICS.map((topic) => ({ slug: topic.slug }));
-}
-
 export async function generateMetadata({ params }: PageProps<"/topics/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const topic = getTopic(TOPICS, slug);
-  return topic ? { title: topic.title, description: topic.one_liner } : { title: "없는 문서" };
+  const topic = await fetchTopic(slug).catch(() => null);
+  return topic ? { title: topic.title, description: topic.one_liner } : { title: "제주 이야기" };
 }
 
 export default async function TopicPage({ params }: PageProps<"/topics/[slug]">) {
   const { slug } = await params;
-  const topic = getTopic(TOPICS, slug);
+  const [topic, docs] = await Promise.all([fetchTopic(slug), fetchWikiDocs()]);
   if (!topic) notFound(); // → app/topics/[slug]/not-found.tsx
 
   const Icon = ICONS[topic.slug] ?? ScrollText;
-  const related = relatedDocs(topic, DOCS);
+  const related = relatedDocs(topic, docs);
 
   return (
     <article className="space-y-6">

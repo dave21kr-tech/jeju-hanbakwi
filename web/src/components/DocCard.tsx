@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { DocImage } from "./DocImage";
 import { CategoryBadge } from "./CategoryBadge";
-import type { WikiDoc } from "@/lib/wiki-types";
+import type { WikiDocSummary } from "@/lib/wiki-types";
 
-export function DocCard({ doc }: { doc: WikiDoc }) {
+export function DocCard({ doc }: { doc: WikiDocSummary }) {
   return (
     <Link
       href={`/wiki/${doc.slug}`}

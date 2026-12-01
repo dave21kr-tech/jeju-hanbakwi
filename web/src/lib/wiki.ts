@@ -1,9 +1,7 @@
 // 위키 문서를 찾고 거르는 순수 함수 모음입니다. 화면 없이 테스트합니다(wiki.test.ts).
-// 지금은 임시 데이터에서 직접 찾지만, 서버를 만들면 lib/api.ts 호출로 바꿉니다.
-import sampleWiki from "./sample-wiki.json";
-import type { WikiDoc } from "./wiki-types";
-
-export const DOCS: WikiDoc[] = sampleWiki;
+// 문서는 화면이 서버(lib/api.ts)에서 받아 넘겨 줍니다. 목록(요약)과 문서 한 편 모두 받도록
+// <T extends WikiDocSummary> 로 적었습니다.
+import type { WikiDocSummary } from "./wiki-types";
 
 /** 분류 목록. 홈의 원형 아이콘, 목록의 필터, 대체 그림 색이 모두 이 순서를 따릅니다. */
 export const CATEGORIES = ["오름", "해변", "폭포", "동굴", "숲", "시장", "박물관", "유적"];
@@ -14,7 +12,7 @@ export const AREAS = ["동부", "서부", "남부", "북부"];
 export type DocFilter = { q?: string; category?: string; area?: string };
 
 /** 검색어는 제목·한 줄 소개·태그에서 찾고, 분류·지역은 정확히 같은 것만 남깁니다. 빈 조건은 무시합니다. */
-export function findDocs(docs: WikiDoc[], { q = "", category = "", area = "" }: DocFilter = {}): WikiDoc[] {
+export function findDocs<T extends WikiDocSummary>(docs: T[], { q = "", category = "", area = "" }: DocFilter = {}): T[] {
   const word = q.trim().toLowerCase();
   return docs.filter((doc) => {
     if (word && !`${doc.title} ${doc.one_liner} ${doc.tags.join(" ")}`.toLowerCase().includes(word)) return false;
@@ -25,18 +23,18 @@ export function findDocs(docs: WikiDoc[], { q = "", category = "", area = "" }: 
 }
 
 /** 분류·지역마다 문서가 몇 개인지 셉니다. 목록 왼쪽 필터 옆 숫자에 씁니다. 없는 이름은 0. */
-export function countBy(docs: WikiDoc[], key: "category" | "area", names: string[]): Record<string, number> {
+export function countBy(docs: WikiDocSummary[], key: "category" | "area", names: string[]): Record<string, number> {
   const counts: Record<string, number> = Object.fromEntries(names.map((name) => [name, 0]));
   for (const doc of docs) counts[doc[key]] = (counts[doc[key]] ?? 0) + 1;
   return counts;
 }
 
-export function getDoc(docs: WikiDoc[], slug: string): WikiDoc | undefined {
+export function getDoc<T extends WikiDocSummary>(docs: T[], slug: string): T | undefined {
   return docs.find((doc) => doc.slug === slug);
 }
 
 /** 문서 번호 순서에서 앞·뒤 문서. 처음과 끝은 null (빙 돌지 않음) */
-export function getNeighbors(docs: WikiDoc[], slug: string): { prev: WikiDoc | null; next: WikiDoc | null } {
+export function getNeighbors<T extends WikiDocSummary>(docs: T[], slug: string): { prev: T | null; next: T | null } {
   const sorted = [...docs].sort((a, b) => a.no - b.no);
   const index = sorted.findIndex((doc) => doc.slug === slug);
   if (index === -1) return { prev: null, next: null };
@@ -44,7 +42,7 @@ export function getNeighbors(docs: WikiDoc[], slug: string): { prev: WikiDoc | n
 }
 
 /** 최근에 고친 문서부터 n개 (홈의 "최근 수정된 문서") */
-export function recentDocs(docs: WikiDoc[], n: number): WikiDoc[] {
+export function recentDocs<T extends WikiDocSummary>(docs: T[], n: number): T[] {
   return [...docs].sort((a, b) => b.updated_at.localeCompare(a.updated_at)).slice(0, n);
 }
 
@@ -58,7 +56,7 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
 }
 
 /** 이 문서에서 가까운 다른 문서 n개 (문서 아래 "근처 관광지") */
-export function nearbyDocs(docs: WikiDoc[], doc: WikiDoc, n: number): WikiDoc[] {
+export function nearbyDocs<T extends WikiDocSummary>(docs: T[], doc: WikiDocSummary, n: number): T[] {
   return docs
     .filter((other) => other.slug !== doc.slug)
     .map((other) => ({ other, km: distanceKm(doc, other) }))

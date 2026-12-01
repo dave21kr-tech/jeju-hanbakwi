@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { NAV, TOPICS, getTopic, isActiveNav, relatedDocs } from "./topics";
-import { DOCS } from "./wiki";
+import { NAV, getTopic, isActiveNav, relatedDocs } from "./topics";
+import { DOCS, TOPICS } from "./sample-data";
 
 describe("주제 문서", () => {
   it("메뉴는 명소 · 음식 · 교통 · 역사 순서", () => {
     expect(NAV.map((item) => item.label)).toEqual(["명소", "음식", "교통", "역사"]);
+  });
+
+  it("메뉴의 주제 주소와 이름이 임시 데이터(= DB 에 넣는 데이터)와 맞다", () => {
+    expect(NAV.slice(1)).toEqual(TOPICS.map((t) => ({ href: `/topics/${t.slug}`, label: t.title })));
   });
 
   it("모든 주제의 관련 관광지가 실제 문서에 있다 (임시 데이터 오타 방지)", () => {

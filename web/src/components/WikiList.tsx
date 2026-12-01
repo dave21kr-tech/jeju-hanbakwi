@@ -5,13 +5,14 @@ import { useDocFilter } from "@/hooks/useDocFilter";
 import { DocCard } from "./DocCard";
 import { Empty } from "./States";
 import { categoryStyle } from "./category";
-import { AREAS, CATEGORIES, DOCS, countBy } from "@/lib/wiki";
+import { AREAS, CATEGORIES, countBy } from "@/lib/wiki";
+import type { WikiDocSummary } from "@/lib/wiki-types";
 
-const CATEGORY_COUNTS = countBy(DOCS, "category", CATEGORIES);
-const AREA_COUNTS = countBy(DOCS, "area", AREAS);
-
-export function WikiList() {
-  const { filter, update, docs } = useDocFilter();
+/** allDocs: 서버에서 받은 전체 문서. 필터 옆 숫자는 거르기 전 전체 기준입니다. */
+export function WikiList({ allDocs }: { allDocs: WikiDocSummary[] }) {
+  const { filter, update, docs } = useDocFilter(allDocs);
+  const categoryCounts = countBy(allDocs, "category", CATEGORIES);
+  const areaCounts = countBy(allDocs, "area", AREAS);
   const active = Boolean(filter.q || filter.category || filter.area);
 
   return (
@@ -31,14 +32,14 @@ export function WikiList() {
         <FilterGroup
           title="지역"
           options={AREAS}
-          counts={AREA_COUNTS}
+          counts={areaCounts}
           selected={filter.area ?? ""}
           onSelect={(area) => update({ area })}
         />
         <FilterGroup
           title="분류"
           options={CATEGORIES}
-          counts={CATEGORY_COUNTS}
+          counts={categoryCounts}
           selected={filter.category ?? ""}
           onSelect={(category) => update({ category })}
         />

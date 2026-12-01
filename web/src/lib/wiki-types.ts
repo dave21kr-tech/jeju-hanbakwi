@@ -1,5 +1,4 @@
-// 위키 문서 한 편의 모양입니다. 지금은 임시 데이터(sample-wiki.json)가 이 모양이고,
-// 서버를 만들면 docs/api.md 에 같은 모양을 적은 뒤 서버 응답으로 바꿉니다.
+// 위키 문서 한 편의 모양입니다. 서버 응답(docs/api.md "제주위키")과 같은 모양입니다.
 
 /** 문서 안의 한 단락 (위키보이지 순서: 개요 → 역사 → 가는 법 → 볼거리 → 여행 팁) */
 export type WikiSection = {
@@ -44,3 +43,6 @@ export type WikiDoc = {
   sources: string[]; // 각주(출처)
   updated_at: string; // 마지막 수정일 YYYY-MM-DD
 };
+
+/** 목록(GET /wiki)에 오는 요약. 본문(인포박스·단락·각주)이 빠져 있습니다. */
+export type WikiDocSummary = Omit<WikiDoc, "infobox" | "sections" | "sources">;
