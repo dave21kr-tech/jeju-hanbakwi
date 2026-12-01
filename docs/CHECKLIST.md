@@ -107,6 +107,19 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 역사 문서의 함께 보면 좋은 명소 | ✅ 국립제주박물관·삼성혈·제주돌문화공원·제주4·3평화공원 |
 | ⏳ 문서 글 내용 | 임시 문장. 공공데이터 받은 뒤 사실 확인 필요 |
 
+### step-2 합치기 · 로컬 Docker DB · 서버 (2026-12-01)
+
+| 항목 | 확인 |
+|---|---|
+| `origin/step-2` → `my-jeju` merge, 서버·DB·VS Code 파일 되살림 (웹 화면은 my-jeju 그대로) | ✅ 머지 커밋 17e5072 |
+| Docker Desktop (엔진 29.10.1) · `dev/docker-compose.yml up -d` | ✅ db(healthy) · rest · gateway(54321) 실행 |
+| 임시 관광지 `seed_step2.sql` | ✅ 12건, 두 번 넣어도 12건 |
+| DB 끄고 켜기 (`down` → `up -d`) | ✅ 데이터 12건 남음 |
+| 서버 pytest | ✅ 5건 통과 |
+| 서버 실행 (로컬 DB 를 보도록 환경변수로 덮어씀, `api/.env` 그대로) | ✅ /health · /meta · /spots(12건) · /spots/1 200, /spots/999 404, 문지기 로그에 요청 찍힘 |
+| 웹 검사 (merge 뒤) | ✅ lint 0 · 타입 0 · 테스트 20 · 빌드 |
+| ⏳ 웹 화면이 서버를 부르게 바꾸기 | 아직. 웹은 임시 데이터(`sample-wiki.json`) 그대로 |
+
 ## 앱 화면 (Flutter)
 
 검사: analyze 문제 0건 · 테스트 64건 통과 · 디버그 APK 빌드 성공

@@ -72,6 +72,39 @@ uvicorn main:app --reload
 
 `http://localhost:8000/docs` 에서 주소를 직접 눌러 볼 수 있습니다. 테스트는 `pytest`.
 
+### Supabase 대신 내 PC 의 Docker DB 로 서버 켜고 끄기 (PowerShell)
+
+Docker Desktop 을 먼저 켜 둡니다(작업 표시줄에 고래 아이콘). 명령은 저장소 맨 위 폴더에서 실행합니다.
+
+**켜기**
+
+```powershell
+# 1) DB 켜기 (PostgreSQL + PostgREST + 문지기 nginx, 주소 localhost:54321)
+docker compose -f dev/docker-compose.yml up -d
+
+# 2) 처음 한 번만: 임시 관광지 12건 넣기 (두 번 넣어도 12건 그대로)
+Get-Content -Raw -Encoding utf8 supabase/seed_step2.sql | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres -q
+
+# 3) 서버 켜기 — 이 창에서만 DB 주소를 로컬로 바꿔 줍니다(api/.env 는 그대로 둠)
+cd api
+$env:PYTHONUTF8='1'; $env:SUPABASE_URL='http://localhost:54321'; $env:SUPABASE_SERVICE_ROLE_KEY='local.dev.key'
+.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+`http://localhost:8000/spots` 에 12건이 나오면 성공입니다. `local.dev.key` 는 로컬 연습용 가짜 키라 비밀이 아닙니다.
+
+**끄기**
+
+```powershell
+# 1) 서버 끄기: 서버를 켠 창에서 Ctrl + C
+# 2) DB 끄기 (데이터는 남음)
+docker compose -f dev/docker-compose.yml down
+# DB 를 처음부터 다시 만들려면 (데이터까지 삭제)
+docker compose -f dev/docker-compose.yml down -v
+```
+
+상태 보기: `docker compose -f dev/docker-compose.yml ps`
+
 ### 3. 웹 (web)
 
 ```bash
