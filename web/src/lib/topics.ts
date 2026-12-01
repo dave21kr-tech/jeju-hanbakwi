@@ -11,6 +11,7 @@ export const NAV = [
   { href: "/topics/food", label: "음식" },
   { href: "/topics/transport", label: "교통" },
   { href: "/topics/history", label: "역사" },
+  { href: "/hareubang", label: "하르방" }, // 돌하르방 힐링(3D 게임). 주제 문서가 아니라 맨 끝에 둡니다.
 ];
 
 export function getTopic(topics: Topic[], slug: string): Topic | undefined {

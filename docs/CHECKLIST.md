@@ -1,6 +1,6 @@
 # 작업 체크리스트 — 제주 한 바퀴
 
-마지막 갱신: 2026-11-20
+마지막 갱신: 2026-12-01
 
 ## 일하는 순서 (기능 하나마다)
 
@@ -167,6 +167,28 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 
 - ⏳ `main` 운영 배포(`jeju-hanbakwi-teal.vercel.app`)는 아직 예전 화면입니다. `my-jeju` 를 main 에 합친 뒤 운영 환경변수를 넣어야 합니다.
 - ⏳ 내 PC 서버를 Supabase 로 돌리려면 `api/.env` 에 같은 주소·키를 넣어야 합니다(로컬 Docker DB 는 그대로 쓸 수 있음).
+
+### 돌하르방 힐링 — 3D 웹 게임 화면 (2026-12-01)
+
+외국인 방문객용 힐링 게임. `/hareubang`(맵 고르기) → `/hareubang/gotjawal`(곶자왈) · `/hareubang/beach`(해변).
+3D 는 three.js + React Three Fiber + drei. 함께 머물기 메시지 모양은 [API 명세](api.md) "돌하르방 힐링" 에 먼저 적었습니다.
+구조: `app/hareubang`(조립) → `components/hareubang`(3D·HUD) · `hooks/useMoveInput` · `hooks/usePresence` → `lib/hareubang/*`(순수 함수 · 통로).
+
+| 항목 | 단위 테스트 | 로컬 화면 확인 (웹 3000, 서버 없이) |
+|---|---|---|
+| 맵 데이터·소품 흩뿌리기(같은 씨앗 → 같은 자리) `maps.ts` | ✅ 6건 | ✅ 숲(나무·바위·덤불·꽃) · 해변(현무암·야자수) |
+| 이동·시점 기준 방향·범위·바위 충돌·앉기 `movement.ts` | ✅ 11건 | ✅ WASD 이동, 카메라 따라옴, 바위 앞에서 멈춤 |
+| 메시지 모양 검사·보낼 때 정하기 `protocol.ts` | ✅ 7건 | — |
+| 다른 사람 목록(들어옴·나감·6초 소식 없음) `players.ts` | ✅ 7건 | ✅ 탭 두 개: 2명 표시 · 이동·앉기(방석) 보임 · 탭 닫으면 1명 |
+| 공간 오디오(소리 자리마다 PositionalAudio + 작은 바탕 소리) | — | ✅ 파일 없음 → "소리 파일이 아직 없어요" · 임시 WAV 로 "재생 중" 까지 확인 후 삭제 |
+| 휴대폰 폭(375): 방향 단추 · 글자 안 겹침 | — | ✅ ↑ 단추로 앞으로 걸음 |
+| 모델 못 불러옴 → "3D 화면을 열지 못했어요 / 다시 시도" | — | ✅ (고치는 중 생긴 오류로 확인) |
+| lint · tsc · vitest 56 · build | ✅ | — |
+
+- ⏳ 실제 소리는 귀로 듣지 못했습니다. `web/public/sounds/wave.mp3` · `forest.mp3` 가 아직 없습니다(파일만 넣으면 재생).
+- ⏳ 서버 WebSocket `/ws/hareubang/{map}` 은 아직 없습니다. 지금은 같은 브라우저의 탭끼리만 보입니다(BroadcastChannel).
+- ⏳ 진짜 휴대폰(터치)·저사양 기기 성능은 확인하지 못했습니다. 브라우저 폭만 줄여 봤습니다.
+- 모델: `hareubang.glb`(Tripo 생성, 원본 높이 1m → 1.8배), 소품 10종(models/README.txt: 상업 사용 가능 · 재배포 금지). `low_poly_nature.glb` 는 라이선스 안내가 없어 쓰지 않았습니다.
 
 ## 앱 화면 (Flutter)
 
