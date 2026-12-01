@@ -161,6 +161,12 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | Supabase 프로젝트(싱가포르)에 SQL 001 → 002 → 003 · seed_step2 · seed_wiki 실행 | ✅ spots 12 · wiki_docs 20 · wiki_topics 3, 다섯 표 모두 RLS 켜짐 · 정책 0 (서버만 비밀 키로 읽음) |
 | Vercel 서버 프로젝트 `jeju-wiki-api` (루트 `api`) | ✅ 환경변수 `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY`(Secret) — 값은 대시보드에만 있음 |
 | Vercel 웹 프로젝트 `jeju-hanbakwi` | ✅ `NEXT_PUBLIC_API_URL` = 서버의 `my-jeju` 미리보기 주소 (Preview 에만, main 운영 배포는 그대로) |
+| 서버 미리보기 로그인 보호 | ✅ 껐음 — 켜져 있으면 웹 서버가 API 를 부를 때 302(로그인 화면)를 받습니다 |
+| 배포 서버 `/health` · `/wiki`(total 20) · `/wiki/manjanggul` · `/topics/food` · 검색 `q=성산` · 없는 주제 404 | ✅ (349ac21) |
+| 배포 웹: 홈 · 명소 목록 · 숲+동부 → 사려니숲길·비자림 2편 · 만장굴 문서(사진) · 음식 주제 | ✅ (349ac21) Supabase → 서버 → 웹 |
+
+- ⏳ `main` 운영 배포(`jeju-hanbakwi-teal.vercel.app`)는 아직 예전 화면입니다. `my-jeju` 를 main 에 합친 뒤 운영 환경변수를 넣어야 합니다.
+- ⏳ 내 PC 서버를 Supabase 로 돌리려면 `api/.env` 에 같은 주소·키를 넣어야 합니다(로컬 Docker DB 는 그대로 쓸 수 있음).
 
 ## 앱 화면 (Flutter)
 
