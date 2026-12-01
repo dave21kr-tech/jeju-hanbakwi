@@ -180,3 +180,68 @@
 - `GET /me/trips` → `[ { "id": 3, "title": "부모님과 제주", "itinerary": [ ... ], "created_at": "2026-12-01T03:00:00+00:00" } ]`
 - `POST /me/trips` 요청 `{ "title": "부모님과 제주", "itinerary": [ ... ] }` → `201` 저장된 일정
 - `DELETE /me/trips/3` → `204` (내 일정이 아니면 404)
+
+---
+
+## 제주위키 (my-jeju 브랜치)
+
+명소 문서와 주제 문서(음식 · 교통 · 역사)를 돌려주는 주소입니다. 누구나 볼 수 있습니다(로그인 없음).
+DB 테이블: `wiki_docs`, `wiki_topics` (`supabase/migrations/003_wiki.sql`). 임시 데이터: `supabase/seed_wiki.sql` (명소 20 · 주제 3).
+
+### 자료 모양
+
+`WikiDocSummary` (목록에 쓰는 짧은 모양)
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| slug | string | 주소에 쓰는 영문 이름 (`hamdeok-beach`) |
+| no | int | 문서 번호. 순서(앞뒤 문서)에만 쓰고 화면에는 보이지 않음 |
+| title | string | 이름 |
+| category | string | 분류: 오름 · 해변 · 폭포 · 동굴 · 숲 · 시장 · 박물관 · 유적 |
+| area | string | 지역: 동부 · 서부 · 남부 · 북부 |
+| indoor | bool | 실내면 true |
+| lat, lng | float | 좌표 (근처 관광지 계산) |
+| image_url | string \| null | 사진 주소 (`/photos/<slug>.jpg`, 웹이 내줌) |
+| image_credit | string \| null | "저작자 · 라이선스". 사진이 있으면 화면에 반드시 표시 |
+| image_source_url | string \| null | 사진 원본 설명 쪽 주소 |
+| one_liner | string | 한 줄 소개 |
+| tags | string[] | 태그 |
+| updated_at | string | 마지막 수정일 `YYYY-MM-DD` |
+
+`WikiDoc` = `WikiDocSummary` + 아래 필드
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| infobox | {label, value}[] | 인포박스 줄 |
+| sections | {id, heading, body}[] | 단락. 첫 단락 id 는 `overview` |
+| sources | string[] | 각주(출처) |
+
+`Topic`: `slug`, `title`, `one_liner`, `sections`(위와 같음), `sources`, `related`(함께 볼 명소 slug 목록), `updated_at`
+
+### GET /wiki/meta
+
+```json
+{ "categories": ["오름", "해변", "폭포", "동굴", "숲", "시장", "박물관", "유적"], "areas": ["동부", "서부", "남부", "북부"] }
+```
+
+### GET /wiki
+
+| 인자 | 설명 |
+|---|---|
+| q | 검색어. 이름·한 줄 소개에 들어 있거나 태그와 같은 것. 필터 기호(`,` `(` `*` 등)는 지우고 30자까지 |
+| category | 분류 하나 (정확히 같은 것) |
+| area | 지역 하나 |
+
+응답: `{ "items": WikiDocSummary[], "total": int }` — 문서 번호(`no`) 작은 순. 맞는 게 없으면 `items: []`, `total: 0`.
+
+### GET /wiki/{slug}
+
+응답: `WikiDoc`. 없으면 `404 {"detail": "문서를 찾을 수 없습니다."}`
+
+### GET /topics
+
+응답: `{ "items": [{ "slug", "title", "one_liner" }] }` — 메뉴 순서(음식 → 교통 → 역사)
+
+### GET /topics/{slug}
+
+응답: `Topic`. 없으면 `404 {"detail": "주제를 찾을 수 없습니다."}`

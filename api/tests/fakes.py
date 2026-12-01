@@ -1,5 +1,7 @@
 """테스트용 가짜 DB. repo.SupabaseRepo 와 같은 함수를 메모리 안에서 흉내 냅니다."""
 
+from tests.fake_wiki import FakeWikiMixin
+
 
 def make_spot(spot_id: int, title: str, category: str, area: str, theme_tags: list[str], indoor: bool) -> dict:
     """필드는 schemas.Spot 과 같습니다."""
@@ -38,7 +40,7 @@ SPOTS = [
 ]
 
 
-class FakeRepo:
+class FakeRepo(FakeWikiMixin):
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
 

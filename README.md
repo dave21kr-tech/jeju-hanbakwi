@@ -85,13 +85,19 @@ docker compose -f dev/docker-compose.yml up -d
 # 2) 처음 한 번만: 임시 관광지 12건 넣기 (두 번 넣어도 12건 그대로)
 Get-Content -Raw -Encoding utf8 supabase/seed_step2.sql | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres -q
 
+# 2-1) 제주위키 테이블과 데이터(명소 20 · 주제 3) 넣기 — 여러 번 실행해도 안전
+#      (down -v 로 DB 를 새로 만들면 처음 켤 때 자동으로 들어갑니다)
+foreach ($f in 'supabase/migrations/003_wiki.sql','supabase/seed_wiki.sql') { Get-Content -Raw -Encoding utf8 $f | docker compose -f dev/docker-compose.yml exec -T db psql -U postgres -q }
+docker compose -f dev/docker-compose.yml restart rest   # 새 테이블을 PostgREST 가 알아보게
+
 # 3) 서버 켜기 — 이 창에서만 DB 주소를 로컬로 바꿔 줍니다(api/.env 는 그대로 둠)
 cd api
 $env:PYTHONUTF8='1'; $env:SUPABASE_URL='http://localhost:54321'; $env:SUPABASE_SERVICE_ROLE_KEY='local.dev.key'
 .venv\Scripts\python.exe -m uvicorn main:app --reload
 ```
 
-`http://localhost:8000/spots` 에 12건이 나오면 성공입니다. `local.dev.key` 는 로컬 연습용 가짜 키라 비밀이 아닙니다.
+`http://localhost:8000/spots` 에 12건, `http://localhost:8000/wiki` 에 `"total":20` 이 나오면 성공입니다. 위키 주소는 [API 명세](docs/api.md) 맨 아래 "제주위키".
+웹의 임시 데이터(`web/src/lib/sample-*.json`)를 고쳤으면 `api` 폴더에서 `.venv\Scripts\python.exe -m tools.make_seed_wiki` 로 `seed_wiki.sql` 을 다시 만들고 2-1) 을 다시 실행합니다. `local.dev.key` 는 로컬 연습용 가짜 키라 비밀이 아닙니다.
 
 **끄기**
 
