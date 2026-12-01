@@ -11,6 +11,7 @@ import { DocBody } from "@/components/DocBody";
 import { DocCard } from "@/components/DocCard";
 import { DocImage } from "@/components/DocImage";
 import { Infobox } from "@/components/Infobox";
+import { PhotoCredit } from "@/components/PhotoCredit";
 import { PrevNextBar } from "@/components/PrevNextBar";
 import { DOCS, getDoc, getNeighbors, nearbyDocs, wikiQuery } from "@/lib/wiki";
 
@@ -45,7 +46,10 @@ export default async function WikiDocPage({ params }: PageProps<"/wiki/[slug]">)
 
       {/* 첫 덩어리: 큰 그림 | 이름 · 배지 · 한 줄 소개 · 인포박스 */}
       <section className="grid gap-6 md:grid-cols-2">
-        <DocImage imageUrl={doc.image_url} title={doc.title} category={doc.category} iconSize={72} className="aspect-4/3 w-full rounded-card md:aspect-square" />
+        <figure className="space-y-1.5">
+          <DocImage imageUrl={doc.image_url} title={doc.title} category={doc.category} iconSize={72} className="aspect-4/3 w-full rounded-card md:aspect-square" />
+          <PhotoCredit credit={doc.image_credit} sourceUrl={doc.image_source_url} />
+        </figure>
         <div className="space-y-4">
           <p className="text-sm font-semibold text-secondary">● {doc.area} · {doc.indoor ? "실내" : "실외"}</p>
           <h1 className="text-4xl font-extrabold">{doc.title}</h1>

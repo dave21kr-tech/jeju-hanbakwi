@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AREAS,
@@ -23,6 +25,22 @@ describe("임시 데이터", () => {
     }
     expect(new Set(DOCS.map((d) => d.slug)).size).toBe(DOCS.length);
     expect(new Set(DOCS.map((d) => d.no)).size).toBe(DOCS.length);
+  });
+});
+
+describe("사진", () => {
+  it("명소 20편 모두 사진이 있고, 사진마다 출처(저작자·라이선스)와 원본 주소가 있다", () => {
+    expect(DOCS).toHaveLength(20);
+    for (const doc of DOCS) {
+      expect(doc.image_url).toBe(`/photos/${doc.slug}.jpg`);
+      expect(doc.image_credit).toMatch(/ · /); // "저작자 · 라이선스"
+      expect(doc.image_source_url).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    }
+  });
+
+  it("사진 파일이 web/public/photos 에 실제로 있다 (주소만 있고 파일이 빠지는 실수 방지)", () => {
+    const dir = path.resolve(import.meta.dirname, "../../public");
+    for (const doc of DOCS) expect(existsSync(path.join(dir, doc.image_url!))).toBe(true);
   });
 });
 

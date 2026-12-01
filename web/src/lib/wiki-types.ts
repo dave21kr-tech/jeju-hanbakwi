@@ -35,6 +35,8 @@ export type WikiDoc = {
   lat: number;
   lng: number;
   image_url: string | null; // 사진이 없으면 null → 분류 색의 대체 그림
+  image_credit: string | null; // 사진 저작자 · 라이선스. 사진이 있으면 화면에 반드시 표시
+  image_source_url: string | null; // 사진 원본 설명 쪽(위키미디어 공용) 주소
   one_liner: string;
   tags: string[];
   infobox: InfoRow[];

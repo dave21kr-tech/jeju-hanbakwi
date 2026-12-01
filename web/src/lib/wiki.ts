@@ -6,7 +6,7 @@ import type { WikiDoc } from "./wiki-types";
 export const DOCS: WikiDoc[] = sampleWiki;
 
 /** 분류 목록. 홈의 원형 아이콘, 목록의 필터, 대체 그림 색이 모두 이 순서를 따릅니다. */
-export const CATEGORIES = ["오름", "해변", "폭포", "동굴", "숲", "시장", "박물관"];
+export const CATEGORIES = ["오름", "해변", "폭포", "동굴", "숲", "시장", "박물관", "유적"];
 
 /** 지역 목록 (제주를 동서남북으로 나눔) */
 export const AREAS = ["동부", "서부", "남부", "북부"];

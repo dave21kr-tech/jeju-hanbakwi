@@ -1,5 +1,5 @@
 // 분류마다 쓰는 아이콘과 색. 분류를 더하면 lib/wiki.ts 의 CATEGORIES 와 여기를 함께 고칩니다.
-import { Droplets, Flashlight, Landmark, Mountain, Store, Trees, WavesHorizontal, type LucideIcon } from "lucide-react";
+import { Droplets, Flashlight, Landmark, Mountain, ScrollText, Store, Trees, WavesHorizontal, type LucideIcon } from "lucide-react";
 
 type CategoryStyle = {
   Icon: LucideIcon;
@@ -15,6 +15,7 @@ const STYLES: Record<string, CategoryStyle> = {
   숲: { Icon: Trees, dot: "bg-green-700", art: "from-green-100 to-green-300 text-green-800" },
   시장: { Icon: Store, dot: "bg-orange-500", art: "from-orange-100 to-amber-200 text-orange-700" },
   박물관: { Icon: Landmark, dot: "bg-violet-600", art: "from-violet-100 to-purple-300 text-violet-800" },
+  유적: { Icon: ScrollText, dot: "bg-rose-700", art: "from-rose-100 to-rose-300 text-rose-800" },
 };
 
 // 표에 없는 분류가 와도 화면이 죽지 않게 기본값을 둡니다.
