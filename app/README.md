@@ -23,6 +23,12 @@ flutter run --dart-define-from-file=env.json                 # 안드로이드 �
 flutter run -d chrome --dart-define-from-file=env.json       # 크롬
 ```
 
+안드로이드 빌드에는 Android SDK 의 **NDK 28.2.13676358** 이 필요합니다. 없으면 Android Studio → Settings → Android SDK → SDK Tools → "NDK (Side by side)" 에서 설치하거나, 명령으로 설치합니다.
+
+```powershell
+& "$env:LOCALAPPDATA\Android\sdk\cmdline-tools\latest\bin\android.exe" sdk install ndk/28.2.13676358
+```
+
 ## 설정 값 (`env.json`)
 
 - `API_URL`: 서버(FastAPI) 주소. 에뮬레이터는 `http://10.0.2.2:8000`, 크롬은 `http://localhost:8000` (에뮬레이터 주소를 적어 둬도 크롬에서는 자동으로 `localhost` 로 바꿉니다).

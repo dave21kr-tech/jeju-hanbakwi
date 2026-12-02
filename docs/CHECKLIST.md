@@ -211,7 +211,10 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 - 위키 사진은 웹의 `public/photos` 에 있어 서버가 `/photos/x.jpg` 로 줍니다. 앱은 `env.json` 의 `WEB_URL` 을 앞에 붙여 엽니다(`wiki.dart` 의 `photoUrl`). 그래서 앱을 쓸 때 웹도 켜져 있어야 합니다.
 - 크롬 실행에서는 사진이 다른 포트(3000)에 있어 CORS 에 막혀 처음엔 대체 그림만 보였습니다 → `Image.network` 에 `webHtmlElementStrategy: fallback` 을 넣어 해결.
 - ⚠️ `flutter analyze` 의 info 20건은 Flutter 3.50 이 `material.dart` 를 사용 중단으로 표시해서 나옵니다. `main` 의 샘플 앱도 같은 알림이 38건 나옵니다. `material_ui` 패키지로 옮길지는 정하지 않았습니다.
-- ⏳ 안드로이드 에뮬레이터: 디버그 APK 빌드 실패. PC 의 Java 가 25(Android Studio 포함)라 프로젝트의 Gradle 8.12 와 맞지 않습니다. Gradle 을 9.1 이상으로 올리거나 Java 17/21 을 `flutter config --jdk-dir` 로 지정해야 합니다. 샘플의 안드로이드 설정은 바꾸지 않았습니다.
+- ✅ 안드로이드 에뮬레이터 (Medium Phone API 37, 2026-12-02): 홈(명소 20곳) · 명소 탭(전체 20 · 동부 5 · 사진) · 만장굴 문서(사진 · 출처 · 인포박스 · 목차) 확인. 서버 8000(로컬 Docker DB) + 웹 3000.
+  - 처음엔 디버그 APK 빌드 실패: PC 의 Java 가 25(Android Studio 포함)라 Gradle 8.12 가 버전을 읽지 못함 → Flutter 3.50 새 프로젝트와 같은 설정으로 올림(Gradle 9.5.0 · AGP 9.3.1 · Kotlin 2.4.20 · Java 17, `kotlinOptions` → `kotlin { compilerOptions }`, `enableJetifier` 삭제).
+  - 다음엔 NDK 28.2.13676358 이 없어 실패 → `android sdk install ndk/28.2.13676358` 로 설치(약 2GB). `sdkmanager.bat` 는 `ndk;버전` 의 `;` 를 잘라 먹어 설치하지 못했습니다.
+  - ⏳ 이야기 · 하르방 탭(웹뷰)은 에뮬레이터에서 열어 보지 않음 (테스트로만 확인)
 - ⏳ 웹뷰 안의 돌하르방 화면은 웹 머리글(메뉴)까지 함께 보입니다. 머리글 없는 화면(`/embed/…`)은 아직 없습니다.
 
 ## 앱 화면 (Flutter)
