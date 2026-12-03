@@ -185,7 +185,7 @@
 
 ## 제주위키 (my-jeju 브랜치)
 
-명소 문서와 주제 문서(음식 · 교통 · 역사)를 돌려주는 주소입니다. 누구나 볼 수 있습니다(로그인 없음).
+명소 문서와 주제 문서(음식 · 교통 · 역사)를 돌려주는 주소와, 그 문서로 답하는 챗봇(`POST /wiki/chat`)입니다. 누구나 볼 수 있습니다(로그인 없음).
 DB 테이블: `wiki_docs`, `wiki_topics` (`supabase/migrations/003_wiki.sql`). 임시 데이터: `supabase/seed_wiki.sql` (명소 20 · 주제 3).
 
 ### 자료 모양
@@ -245,6 +245,40 @@ DB 테이블: `wiki_docs`, `wiki_topics` (`supabase/migrations/003_wiki.sql`). �
 ### GET /topics/{slug}
 
 응답: `Topic`. 없으면 `404 {"detail": "주제를 찾을 수 없습니다."}`
+
+### POST /wiki/chat
+
+제주에 대해 묻는 챗봇. 서버가 DB 의 위키 문서(`wiki_docs`, `wiki_topics`)를 AI(Gemini)에게 건네고, 그 문서에 근거해서만 답하게 합니다. 누구나 쓸 수 있습니다(로그인 없음).
+
+요청
+
+```json
+{ "message": "비 오는 날 갈 만한 곳?", "history": [{ "role": "user", "text": "..." }, { "role": "model", "text": "..." }] }
+```
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| message | string | 질문. 1~300자 |
+| history | {role, text}[] | 앞서 나눈 대화(선택). role 은 `user` 또는 `model`, text 는 1000자까지. 서버는 최근 6개만 씀 (20개를 넘으면 422) |
+
+응답
+
+```json
+{ "answer": "실내인 만장굴을 추천해요. ...", "sources": [{ "kind": "wiki", "slug": "manjanggul", "title": "만장굴" }] }
+```
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| answer | string | 답 (한국어 존댓말, 600자까지) |
+| sources | {kind, slug, title}[] | 답의 근거 문서. kind 는 `wiki`(명소 → `/wiki/{slug}`) 또는 `topic`(주제 → `/topics/{slug}`). DB 에 없는 문서는 서버가 버림. 근거가 없으면 `[]` |
+
+오류
+
+| 상태 | detail | 언제 |
+|---|---|---|
+| 422 | (FastAPI 기본) | 질문이 비었거나 너무 김 |
+| 503 | `챗봇이 아직 준비되지 않았습니다.` | 서버에 `GEMINI_API_KEY` 가 없음 |
+| 502 | `AI 가 답하지 못했습니다. 잠시 뒤 다시 물어봐 주세요.` | AI 호출 실패 · 시간 초과 · 이상한 답 |
 
 ## 돌하르방 힐링 — 함께 머물기 (WebSocket, 계획)
 

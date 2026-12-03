@@ -9,6 +9,7 @@
   list_wiki_docs(q, category, area) → (목록, 전체 개수)      # 제주위키
   get_wiki_doc(slug) → 문서 하나 또는 None
   list_topics() → 목록 / get_topic(slug) → 주제 하나 또는 None
+  list_wiki_docs_full() / list_topics_full() → 본문까지 담은 전체 목록 (챗봇용)
 """
 
 import re
@@ -69,6 +70,15 @@ class SupabaseRepo:
     def get_topic(self, slug: str):
         result = self.db.table("wiki_topics").select("*").eq("slug", slug).limit(1).execute()
         return result.data[0] if result.data else None
+
+    # ---------- 챗봇: AI 에게 건넬 위키 전체 ----------
+    def list_wiki_docs_full(self):
+        """명소 문서를 본문(단락)까지 모두 돌려줍니다. 문서가 20개 남짓이라 한 번에 읽어도 됩니다."""
+        columns = "slug,title,category,area,indoor,one_liner,tags,sections"
+        return self.db.table("wiki_docs").select(columns).order("no").execute().data
+
+    def list_topics_full(self):
+        return self.db.table("wiki_topics").select("slug,title,one_liner,sections").order("sort").execute().data
 
 
 # 목록 카드에 필요한 칸만 (docs/api.md 의 WikiDocSummary)

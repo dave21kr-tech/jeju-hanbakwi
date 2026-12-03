@@ -65,3 +65,9 @@ class FakeWikiMixin:
 
     def get_topic(self, slug):
         return next((t for t in TOPICS if t["slug"] == slug), None)
+
+    def list_wiki_docs_full(self):
+        return sorted(WIKI_DOCS, key=lambda d: d["no"])
+
+    def list_topics_full(self):
+        return TOPICS

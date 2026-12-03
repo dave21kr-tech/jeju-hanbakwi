@@ -1,6 +1,8 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Spot(BaseModel):
@@ -95,3 +97,28 @@ class Topic(TopicSummary):
 
 class TopicList(BaseModel):
     items: list[TopicSummary]
+
+
+# ---------- 제주위키 챗봇 — docs/api.md "POST /wiki/chat" ----------
+
+class ChatTurn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)   # 빈칸만 있는 글은 빈 글로 보고 422
+    role: Literal["user", "model"]
+    text: str = Field(min_length=1, max_length=1000)
+
+
+class ChatRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    message: str = Field(min_length=1, max_length=300)
+    history: list[ChatTurn] = Field(default=[], max_length=20)
+
+
+class ChatSource(BaseModel):
+    kind: Literal["wiki", "topic"]
+    slug: str
+    title: str
+
+
+class ChatAnswer(BaseModel):
+    answer: str
+    sources: list[ChatSource]
