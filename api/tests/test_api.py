@@ -38,3 +38,35 @@ def test_spot_detail_and_404(client):
     missing = client.get("/spots/9999")
     assert missing.status_code == 404
     assert "detail" in missing.json()
+
+
+# ---------------------------------------------------------------- CORS
+
+def preflight(client, origin):
+    """브라우저가 POST 전에 먼저 보내는 확인 요청(OPTIONS)"""
+    return client.options(
+        "/wiki/chat",
+        headers={"Origin": origin, "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"},
+    )
+
+
+def test_cors_allows_local_and_our_vercel_previews(client):
+    for origin in [
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+        "https://jeju-hanbakwi-git-my-jeju-dave-c2c3.vercel.app",
+        "https://jeju-hanbakwi-98irdxfez-dave-c2c3.vercel.app",
+    ]:
+        res = preflight(client, origin)
+        assert res.status_code == 200, origin
+        assert res.headers["access-control-allow-origin"] == origin
+
+
+def test_cors_blocks_other_sites(client):
+    for origin in [
+        "https://evil.example.com",
+        "https://jeju-hanbakwi-git-my-jeju-someone-else.vercel.app",
+        "https://jeju-hanbakwi-x-dave-c2c3.vercel.app.evil.com",
+        "http://jeju-hanbakwi-git-my-jeju-dave-c2c3.vercel.app",
+    ]:
+        assert preflight(client, origin).status_code == 400, origin

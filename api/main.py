@@ -22,8 +22,8 @@ app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
-    # 개발 중에는 localhost 의 어떤 포트든 허용 (Flutter 웹은 실행할 때마다 포트가 바뀝니다)
-    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
+    # localhost 의 모든 포트와 Vercel 웹 미리보기 주소 (config.py 에 이유)
+    allow_origin_regex=settings.allowed_origin_regex,
     allow_methods=["*"],
     allow_headers=["*"],
 )
