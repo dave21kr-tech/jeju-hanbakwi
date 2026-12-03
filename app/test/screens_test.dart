@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/api/api_client.dart';
 
 import 'support.dart';
 
@@ -131,5 +132,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('곶자왈 숲'), findsOneWidget);
     expect(find.textContaining('제주 바닷가'), findsOneWidget);
+  });
+
+  testWidgets('챗봇 탭: 예시 질문 → 답과 근거 문서, 근거를 누르면 문서 화면', (tester) async {
+    await pumpApp(tester, FakeApi());
+    await tester.tap(find.text('챗봇'));
+    await tester.pumpAndSettle();
+    expect(find.text('무엇이든 물어보세요'), findsOneWidget);
+    await tester.tap(find.text('비 오는 날 갈 만한 곳?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('박물관을 추천해요'), findsOneWidget);
+    expect(find.text('근거 문서:'), findsOneWidget);
+    await tester.tap(find.text('함덕해수욕장'));
+    await tester.pumpAndSettle();
+    expect(find.text('제주 북동쪽의 해수욕장이다.'), findsOneWidget);
+  });
+
+  testWidgets('챗봇 탭: 서버가 꺼져 있으면 오류와 다시 시도, 화면은 그대로', (tester) async {
+    final api = FakeApi()..chatError = const ApiException('서버에 연결할 수 없어요.');
+    await pumpApp(tester, api);
+    await tester.tap(find.text('챗봇'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '노을 보기 좋은 곳은?');
+    await tester.pump(); // 글자가 들어가야 보내기가 켜집니다
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+    expect(find.text('서버에 연결할 수 없어요.'), findsOneWidget);
+    api.chatError = null;
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('박물관을 추천해요'), findsOneWidget);
+    expect(find.text('노을 보기 좋은 곳은?'), findsOneWidget);
   });
 }

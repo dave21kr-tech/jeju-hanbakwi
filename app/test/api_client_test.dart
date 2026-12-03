@@ -78,4 +78,43 @@ void main() {
     expect(doc.sections, isEmpty);
     expect(doc.summary.imageUrl, isNull);
   });
+
+  test('askChat 은 POST /wiki/chat 에 질문과 history 를 보내고 답·근거를 읽는다', () async {
+    late http.Request sent;
+    final api = clientWith((req) async {
+      sent = req;
+      return jsonResponse({
+        'answer': '만장굴을 추천해요.',
+        'sources': [
+          {'kind': 'wiki', 'slug': 'manjanggul', 'title': '만장굴'},
+          {'kind': 'topic', 'slug': 'food', 'title': '음식'},
+        ],
+      });
+    });
+    final history = [
+      {'role': 'user', 'text': '안녕'},
+    ];
+    final answer = await api.askChat('비 오는 날?', history);
+    expect(sent.method, 'POST');
+    expect(sent.url.toString(), 'http://api.test/wiki/chat');
+    expect(jsonDecode(sent.body), {'message': '비 오는 날?', 'history': history});
+    expect(answer.answer, '만장굴을 추천해요.');
+    expect(answer.sources.map((s) => s.title), ['만장굴', '음식']);
+    expect(answer.sources.last.isTopic, isTrue);
+  });
+
+  test('askChat: 키 없음(503) · AI 실패(502) · 서버 꺼짐은 알맞은 문구의 ApiException', () async {
+    Future<String> messageFor(Future<http.Response> Function(http.Request) handler) async {
+      try {
+        await clientWith(handler).askChat('x', []);
+        return '';
+      } on ApiException catch (e) {
+        return e.message;
+      }
+    }
+
+    expect(await messageFor((_) async => jsonResponse({}, 503)), contains('챗봇이 아직 준비되지 않았어요'));
+    expect(await messageFor((_) async => jsonResponse({}, 502)), contains('AI 가 답하지 못했어요'));
+    expect(await messageFor((_) async => throw http.ClientException('연결 거부')), contains('서버에 연결할 수 없어요'));
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/app.dart';
+import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/wiki.dart';
 
 /// 테스트에서 쓰는 명소 요약 JSON (docs/api.md 의 WikiDocSummary 모양).
@@ -113,6 +114,23 @@ class FakeApi extends ApiClient {
     final found = docs.where((d) => d.slug == slug);
     if (found.isEmpty) return null;
     return WikiDoc.fromJson(fullDocJson(slug: slug, title: found.first.title));
+  }
+
+  /// 챗봇: chatError 가 있으면 그 오류를, 없으면 정해 둔 답을 돌려줍니다. 보낸 질문·history 를 기록합니다.
+  ApiException? chatError;
+  final chatCalls = <({String message, List<Map<String, String>> history})>[];
+
+  @override
+  Future<ChatAnswer> askChat(String message, List<Map<String, String>> history) async {
+    chatCalls.add((message: message, history: history));
+    if (chatError != null) throw chatError!;
+    return const ChatAnswer(
+      answer: '비 오는 날엔 실내인 성산일출봉 대신 박물관을 추천해요.',
+      sources: [
+        ChatSource(kind: 'wiki', slug: 'hamdeok-beach', title: '함덕해수욕장'),
+        ChatSource(kind: 'topic', slug: 'food', title: '음식'),
+      ],
+    );
   }
 
   @override

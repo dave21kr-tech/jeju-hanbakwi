@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../brand.dart';
 import '../theme.dart';
+import 'chat_screen.dart';
 import 'hareubang_screen.dart';
 import 'home_screen.dart';
 import 'topics_screen.dart';
 import 'wiki_list_screen.dart';
 
-/// 탭 4개를 담는 틀. 좁은 화면은 하단 탭, 넓은 화면은 왼쪽 메뉴.
-/// 웹 머리글 메뉴(명소 · 음식 · 교통 · 역사 · 하르방)를 옮기되, 음식 · 교통 · 역사는 "이야기" 탭 하나에 모았습니다.
-/// (하단 탭이 6칸이면 휴대폰에서 글자가 너무 좁아져서)
+/// 탭 5개를 담는 틀. 좁은 화면은 하단 탭, 넓은 화면은 왼쪽 메뉴.
+/// 웹 머리글 메뉴(명소 · 음식 · 교통 · 역사 · 챗봇 · 하르방)를 옮기되, 음식 · 교통 · 역사는 "이야기" 탭 하나에 모았습니다.
+/// (하단 탭이 7칸이면 휴대폰에서 글자가 너무 좁아져서)
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
@@ -18,6 +19,7 @@ class HomeShell extends StatelessWidget {
     (icon: Icons.home_outlined, selected: Icons.home, label: '홈'),
     (icon: Icons.menu_book_outlined, selected: Icons.menu_book, label: '명소'),
     (icon: Icons.auto_stories_outlined, selected: Icons.auto_stories, label: '이야기'),
+    (icon: Icons.smart_toy_outlined, selected: Icons.smart_toy, label: '챗봇'),
     (icon: Icons.self_improvement_outlined, selected: Icons.self_improvement, label: '하르방'),
   ];
 
@@ -30,7 +32,7 @@ class HomeShell extends StatelessWidget {
         // IndexedStack: 탭을 바꿔도 각 화면이 상태(스크롤 위치, 고른 주제)를 유지합니다.
         final body = IndexedStack(
           index: shell.tab,
-          children: const [HomeScreen(), WikiListScreen(), TopicsScreen(), HareubangScreen()],
+          children: const [HomeScreen(), WikiListScreen(), TopicsScreen(), ChatScreen(), HareubangScreen()],
         );
         final wide = MediaQuery.sizeOf(context).width >= 768;
         if (wide) {

@@ -14,7 +14,8 @@ class ShellController extends ChangeNotifier {
   static const homeTab = 0;
   static const wikiTab = 1;
   static const topicsTab = 2;
-  static const hareubangTab = 3;
+  static const chatTab = 3;
+  static const hareubangTab = 4;
 
   void goTab(int index) {
     tab = index;

@@ -11,6 +11,19 @@ class Brand {
   static const String searchHint = '관광지, 분류, 태그 검색';
 }
 
+/// 제주위키 챗봇 문구. 웹의 brand.ts `CHAT` 과 같은 글입니다. 답은 서버가 위키 문서로만 만듭니다.
+class ChatText {
+  static const String title = '제주위키 챗봇';
+  static const String intro = '제주위키 문서를 읽고 답하는 AI 챗봇이에요. 문서에 없는 곳은 지어내지 않아요.';
+  static const String placeholder = '제주 여행에 대해 물어보세요';
+  static const List<String> examples = ['비 오는 날 갈 만한 곳?', '아이와 가기 좋은 동부 명소는?', '제주 흑돼지에 대해 알려 줘', '노을 보기 좋은 곳은?'];
+  static const String emptyTitle = '무엇이든 물어보세요';
+  static const String emptyHint = '아래 예시를 눌러도 돼요.';
+  static const String thinking = '위키 문서에서 답을 찾는 중이에요...';
+  static const String sourcesLabel = '근거 문서';
+  static const String notice = 'AI 답은 틀릴 수 있어요. 근거 문서에서 꼭 확인하세요.';
+}
+
 /// 돌하르방 힐링(3D 웹 게임) 문구. 한국을 찾는 외국인이 대상이라 영어를 함께 적습니다.
 class HareubangText {
   static const String title = '돌하르방 힐링';
