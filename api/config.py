@@ -24,7 +24,8 @@ class Settings:
 
     # Gemini (챗봇). 키가 비어 있으면 챗봇 주소는 503 "준비되지 않음"을 돌려줍니다.
     gemini_api_key = _env("GEMINI_API_KEY")
-    gemini_model = _env("GEMINI_MODEL") or "gemini-3.8-flash"
+    # 기본은 가볍고 빠른 모델. 2026-12 확인 때 gemini-3.8-flash 는 수요 과다(503)·시간 초과가 잦았습니다.
+    gemini_model = _env("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
