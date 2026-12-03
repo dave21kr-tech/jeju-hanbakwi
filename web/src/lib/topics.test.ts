@@ -4,7 +4,7 @@ import { DOCS, TOPICS } from "./sample-data";
 
 describe("주제 문서", () => {
   it("메뉴는 명소 · 음식 · 교통 · 역사 · 하르방 순서", () => {
-    expect(NAV.map((item) => item.label)).toEqual(["명소", "음식", "교통", "역사", "하르방"]);
+    expect(NAV.map((item) => item.label)).toEqual(["명소", "음식", "교통", "역사", "챗봇", "하르방"]);
   });
 
   it("메뉴의 주제 주소와 이름이 임시 데이터(= DB 에 넣는 데이터)와 맞다", () => {

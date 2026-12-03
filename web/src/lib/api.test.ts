@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { API_URL, ApiError, fetchTopic, fetchWikiDoc, fetchWikiDocs } from "./api";
+import { API_URL, ApiError, askChat, fetchTopic, fetchWikiDoc, fetchWikiDocs } from "./api";
 
 // 진짜 서버 대신 fetch 를 흉내 냅니다. 서버 없이도 "404 · 꺼짐 · 오류" 를 모두 확인할 수 있습니다.
 function mockFetch(status: number, body: unknown = {}) {
@@ -34,5 +34,25 @@ describe("lib/api", () => {
     await expect(fetchWikiDocs()).rejects.toBeInstanceOf(ApiError);
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
     await expect(fetchTopic("food")).rejects.toThrow("서버에 연결할 수 없어요.");
+  });
+
+  it("챗봇: POST /wiki/chat 에 질문과 history 를 보내고 답을 그대로 돌려준다", async () => {
+    const answer = { answer: "만장굴을 추천해요.", sources: [{ kind: "wiki", slug: "manjanggul", title: "만장굴" }] };
+    const fn = mockFetch(200, answer);
+    const history = [{ role: "user" as const, text: "안녕" }];
+    expect(await askChat("비 오는 날?", history)).toEqual(answer);
+    const [url, init] = fn.mock.calls[0];
+    expect(url).toBe(`${API_URL}/wiki/chat`);
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual({ message: "비 오는 날?", history });
+  });
+
+  it("챗봇: 키 없음(503) · AI 실패(502) · 서버 꺼짐은 알맞은 문구의 ApiError", async () => {
+    mockFetch(503);
+    await expect(askChat("x", [])).rejects.toThrow("챗봇이 아직 준비되지 않았어요.");
+    mockFetch(502);
+    await expect(askChat("x", [])).rejects.toThrow("AI 가 답하지 못했어요.");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
+    await expect(askChat("x", [])).rejects.toThrow("서버에 연결할 수 없어요.");
   });
 });
