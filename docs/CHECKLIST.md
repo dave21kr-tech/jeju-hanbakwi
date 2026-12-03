@@ -235,7 +235,7 @@ Gemini 부르는 방식(`google-genai`, `GEMINI_API_KEY` · `GEMINI_MODEL`)은 `
 
 - ⚠️ 기본 모델 `gemini-3.8-flash` 는 확인하던 때 Google 쪽 503(수요 과다) · 504(시간 초과)만 돌려줬습니다. 3.7 · 3.6 · 3.5-flash 도 같았고, `gemini-3.5-flash-lite` 는 2초 안에 답해서 내 PC 의 `api/.env` 에 `GEMINI_MODEL=gemini-3.5-flash-lite` 를 넣고 확인했습니다. → 배포 서버도 같은 증상(20초 뒤 502)이라 코드 기본값을 `gemini-3.5-flash-lite` 로 바꿈(`config.py`).
 - ⏳ AI 가 답 글 안에 문서에 없는 장소 이름을 직접 쓰는 것은 프롬프트 규칙으로만 막습니다. 근거 문서 목록은 서버가 걸러 냅니다.
-- ⏳ Vercel 서버(`jeju-wiki-api`)에는 `GEMINI_API_KEY` 가 없어 배포 주소에서는 503 이 납니다. 키는 사람이 대시보드에 직접 넣어야 합니다.
+- ✅ 배포 (2026-12-03, 5632109): 사람이 Vercel `jeju-wiki-api` 에 `GEMINI_API_KEY` 를 넣음(처음엔 이름이 `Gemini2` 라 503 → 이름 고침). 배포 서버 "비 오는 날" → 만장굴 등 4곳(4초) · "흑돼지" → 음식 주제(2초), 배포 웹 `/chat` 에서 "노을 보기 좋은 곳은?" → 협재해수욕장 · 곽지해수욕장 · 새별오름 · 금오름과 근거 링크.
 - 배포 웹에서 "서버에 연결할 수 없어요"가 뜸 → 챗봇은 브라우저가 서버를 직접 부르는데, 배포 서버가 웹 미리보기 주소를 CORS 로 막고 있었음(사전 확인 400). `config.py` 의 `allowed_origin_regex` 에 `jeju-hanbakwi-…-dave-c2c3.vercel.app` 을 더함. 테스트 2건(허용 4 · 차단 4), pytest 25건 통과.
 
 ### 웹: 제주위키 챗봇 화면 `/chat` (2026-12-03)
