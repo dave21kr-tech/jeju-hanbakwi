@@ -61,7 +61,18 @@ def test_chat_sends_only_recent_history(client, use_ai):
     res = client.post("/wiki/chat", json={"message": "더 알려 줘", "history": history})
     assert res.json() == {"answer": "네.", "sources": []}
     turns = ai.calls[0]["turns"]
-    assert [t["text"] for t in turns] == ["말4", "말5", "말6", "말7", "말8", "말9", "더 알려 줘"]
+    # 챗봇의 앞선 답은 JSON 모양으로 보냅니다 (AI 가 글로 답하는 것을 따라 하지 않게)
+    model_turn = json.dumps({"answer": "말5", "sources": []}, ensure_ascii=False)
+    assert [t["text"] for t in turns] == ["말4", model_turn, "말6", json.dumps({"answer": "말7", "sources": []}, ensure_ascii=False),
+                                          "말8", json.dumps({"answer": "말9", "sources": []}, ensure_ascii=False), "더 알려 줘"]
+    assert [t["role"] for t in turns] == ["user", "model", "user", "model", "user", "model", "user"]
+
+
+def test_chat_accepts_plain_text_answer_without_sources(client, use_ai):
+    # 가벼운 모델이 JSON 대신 글로 답해도 502 로 버리지 않고 답으로 씁니다 (근거는 비움)
+    use_ai(FakeAi("아이와 가기에는 국립제주박물관이 좋아요."))
+    res = client.post("/wiki/chat", json={"message": "그중 아이랑?"})
+    assert res.json() == {"answer": "아이와 가기에는 국립제주박물관이 좋아요.", "sources": []}
 
 
 def test_chat_rejects_bad_requests(client, use_ai):
@@ -79,7 +90,7 @@ def test_chat_without_key_is_not_ready(client):
     assert res.json() == {"detail": "챗봇이 아직 준비되지 않았습니다."}
 
 
-@pytest.mark.parametrize("ai", [FakeAi(error=TimeoutError("느림")), FakeAi("JSON 아님"), FakeAi(reply("", []))])
+@pytest.mark.parametrize("ai", [FakeAi(error=TimeoutError("느림")), FakeAi("{깨진 json"), FakeAi(""), FakeAi(reply("", []))])
 def test_chat_ai_failure_is_502(client, use_ai, ai):
     use_ai(ai)
     res = client.post("/wiki/chat", json={"message": "안녕"})

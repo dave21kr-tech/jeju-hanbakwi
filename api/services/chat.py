@@ -59,6 +59,9 @@ def parse_answer(text: str, docs: list[dict], topics: list[dict]) -> dict:
         data = json.loads(match.group(0)) if match else None
     except json.JSONDecodeError:
         data = None
+    if match is None and (text or "").strip() and not text.lstrip().startswith("{"):
+        # 가벼운 모델은 JSON 을 시켜도 가끔 그냥 글로 답합니다. 글은 답으로 쓰고 근거는 비웁니다.
+        data = {"answer": text, "sources": []}
     answer = str((data or {}).get("answer") or "").strip()
     if not answer:
         raise ChatFailed("AI 답에 answer 가 없습니다.")
@@ -101,7 +104,12 @@ def answer_question(repo, message: str, history: list[dict], ask=ask_gemini) -> 
     """
     docs, topics = repo.list_wiki_docs_full(), repo.list_topics_full()
     system = f"{SYSTEM_PROMPT}\n\n[위키 문서]\n{build_context(docs, topics)}"
-    turns = [{"role": h["role"], "text": h["text"]} for h in history[-MAX_HISTORY:]]
+    # 챗봇의 앞선 답도 JSON 모양으로 보여 줍니다. 글로만 보여 주면 AI 가 그걸 따라 이번에도 글로 답합니다.
+    turns = [
+        {"role": h["role"], "text": json.dumps({"answer": h["text"], "sources": []}, ensure_ascii=False)
+         if h["role"] == "model" else h["text"]}
+        for h in history[-MAX_HISTORY:]
+    ]
     turns.append({"role": "user", "text": message})
     try:
         text = ask(system, turns)
